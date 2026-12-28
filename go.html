@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ポケット黒電話</title>
+<style>
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#0f172a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;max-width:400px;padding:10px;background:#1e293b;display:flex;justify-content:space-between;align-items:center}
+.tab{background:#334155;color:#fff;border:none;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:bold}
+.tab.on{background:#0ea5e9}
+.frame{width:330px;min-height:520px;background:#18181b;border:5px solid #3f3f46;border-radius:30px;margin:12px auto;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.scr{flex:1;padding:12px;display:flex;flex-direction:column}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.app{text-align:center;padding:6px;border-radius:12px;font-size:11px}
+.app.sel{outline:2px solid #38bdf8;background:rgba(56,189,248,.2)}
+.ico{width:46px;height:46px;border-radius:12px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.handset{width:220px;height:38px;margin:4px auto 8px;background:#0c0a09;border:2px solid #57534e;border-radius:20px 20px 6px 6px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.handset.up{transform:translateY(-6px) rotate(-3deg);border-color:#f59e0b;color:#fbbf24}
+.lace{border:2px dashed rgba(255,255,255,.6);border-radius:12px;padding:4px;margin-bottom:6px;text-align:center;font-size:11px}
+.numbox{background:#bef264;color:#1a2e05;font-family:monospace;font-size:18px;font-weight:bold;padding:6px;border-radius:8px;text-align:center;min-height:36px;margin-bottom:8px}
+.wheel{width:210px;height:210px;border-radius:50%;background:#0c0a09;border:4px solid #44403c;margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center}
+.center{width:68px;height:68px;border-radius:50%;background:#16a34a;color:#fff;font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;z-index:5}
+.hole{width:32px;height:32px;border-radius:50%;background:#e7e5e4;color:#000;font-weight:bold;font-size:13px;position:absolute;display:flex;align-items:center;justify-content:center}
+.gpad{background:#27272a;padding:8px;display:flex;flex-direction:column;gap:4px}
+.drow{display:flex;justify-content:space-around}
+.gbtn{background:#3f3f46;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:12px}
+.ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.nbtn{background:#18181b;color:#fff;padding:6px;text-align:center;border-radius:6px;font-size:12px}
+.dim{position:absolute;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#71717a;font-size:13px}
+.nav{height:34px;background:#09090b;display:flex;justify-content:space-around;align-items:center;font-size:13px;color:#a1a1aa}
+.btn{background:#0ea5e9;color:#fff;border:none;border-radius:8px;padding:8px;width:100%;font-weight:bold;margin-top:6px}
+.sbtn{background:#292524;color:#fff;border:1px solid #57534e;border-radius:6px;padding:5px 10px;font-size:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <b style="font-size:13px;color:#38bdf8">📱 バーチャル端末</b>
+  <div>
+    <button class="tab on" onclick="setM('android',this)">Android</button>
+    <button class="tab" onclick="setM('ios',this)">iPhone</button>
+    <button class="tab" onclick="setM('garaho',this)">ガラホ</button>
+    <button class="tab" onclick="setM('bp',this)">黒電話</button>
+  </div>
+</div>
+<div class="frame" id="fr">
+  <div style="padding:4px 12px;font-size:11px;display:flex;justify-content:space-between;background:rgba(0,0,0,.3)"><span>12:00</span><span>バリ3 🔋100%</span></div>
+  <div class="scr" id="sc"></div>
+  <div class="gpad" id="gp" style="display:none">
+    <div class="drow">
+      <button class="gbtn" onclick="sel=(sel+5)%6;ren()">◀</button>
+      <button class="gbtn" style="background:#0284c7" onclick="app=apps[sel].id;ren()">決定</button>
+      <button class="gbtn" onclick="sel=(sel+1)%6;ren()">▶</button>
+      <button class="gbtn" style="background:#dc2626" onclick="home()">終話</button>
+    </div>
+    <div class="ngrid">
+      <div class="nbtn" onclick="num+='1';app='phone';ren()">1</div><div class="nbtn" onclick="num+='2';app='phone';ren()">2</div><div class="nbtn" onclick="num+='3';app='phone';ren()">3</div>
+      <div class="nbtn" onclick="num+='4';app='phone';ren()">4</div><div class="nbtn" onclick="num+='5';app='phone';ren()">5</div><div class="nbtn" onclick="num+='6';app='phone';ren()">6</div>
+      <div class="nbtn" onclick="num+='7';app='phone';ren()">7</div><div class="nbtn" onclick="num+='8';app='phone';ren()">8</div><div class="nbtn" onclick="num+='9';app='phone';ren()">9</div>
+      <div class="nbtn" onclick="num+='*';app='phone';ren()">*</div><div class="nbtn" onclick="num+='0';app='phone';ren()">0</div><div class="nbtn" onclick="num+='#';app='phone';ren()">#</div>
+    </div>
+  </div>
+  <div class="nav"><span onclick="home()">◁ 戻る</span><span onclick="home()">○ ホーム</span><span onclick="app='store';ren()">□ ストア</span></div>
+</div>
+<script>
+var m='android',app='home',sel=0,num='',up=false,call=false,dim=false,lace=true,sig=1,pop=0;
+var apps=[{id:'phone',n:'黒電話',i:'☎️',c:'#16a34a'},{id:'gmail',n:'Gmail',i:'✉️',c:'#dc2626'},{id:'chrome',n:'Chrome',i:'🌐',c:'#2563eb'},{id:'sig',n:'電波探し',i:'📶',c:'#0891b2'},{id:'puchi',n:'プチプチ',i:'🫧',c:'#9333ea'},{id:'store',n:'ストア',i:'🏪',c:'#d97706'}];
+function setM(x,b){m=x;document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});b.classList.add('on');document.getElementById('gp').style.display=(x==='garaho')?'flex':'none';app=(x==='bp')?'phone':'home';ren();}
+function home(){call=false;dim=false;up=false;app=(m==='bp')?'phone':'home';ren();}
+function el(t,c,s,tx,fn){var n=document.createElement(t);if(c)n.className=c;if(s)n.setAttribute('style',s);if(tx!==undefined)n.textContent=tx;if(fn)n.onclick=fn;return n;}
+function ren(){
+  var s=document.getElementById('sc');s.innerHTML='';
+  if(call&&dim){s.appendChild(el('div','dim','','👂📞 通話中（画面タップで点灯）',function(){dim=false;ren()}));return;}
+  if(app==='home'){
+    s.appendChild(el('div','','font-size:11px;text-align:center;color:#94a3b8',m==='ios'?'🍎 iPhone風UI':m==='garaho'?'📟 ガラホモード':'🤖 サブAndroid'));
+    var g=el('div','grid');
+    apps.forEach(function(a,i){
+      var d=el('div','app'+(m==='garaho'&&i===sel?' sel':''),'','',function(){app=a.id;ren()});
+      d.appendChild(el('div','ico','background:'+a.c,a.i));d.appendChild(el('div','','',a.n));g.appendChild(d);
+    });
+    s.appendChild(g);return;
+  }
+  if(app==='phone'){
+    if(lace)s.appendChild(el('div','lace','','❄️ 白いレース編みカバー装着中 ❄️'));
+    s.appendChild(el('div','handset'+(up?' up':''),'',call?'📞 通話中（タップで切る）':up?'🔊 受話器上げ中（タップでおろす）':'☎️ ここをタップして受話器を上げる',function(){if(call)home();else{up=!up;if(!up)num='';ren()}}));
+    s.appendChild(el('div','numbox','',num||(up?'ツー… 番号を回す':'受話器を上げてね')));
+    if(call){
+      var c=el('div','','background:#14532d;padding:10px;border-radius:10px;text-align:center');
+      c.appendChild(el('div','','margin-bottom:6px','🗣️ '+num+' と通話中！'));
+      var a=el('a','btn','display:block;background:#f59e0b;color:#000;text-decoration:none','📲 実回線で発信する');a.href='tel:'+num;c.appendChild(a);
+      c.appendChild(el('button','btn','background:#dc2626','受話器をおろして切る',home));s.appendChild(c);
+    }else{
+      var w=el('div','wheel');
+      [1,2,3,4,5,6,7,8,9,0].forEach(function(d,i){
+        var ang=(-60+i*28)*(Math.PI/180),x=101+76*Math.cos(ang)-16,y=101+76*Math.sin(ang)-16;
+        w.appendChild(el('div','hole','left:'+x+'px;top:'+y+'px',String(d),function(){if(!up){alert('先に受話器を上げてね！');return;}num+=d;ren()}));
+      });
+      w.appendChild(el('div','center','','📞発信',function(){if(!up||!num){alert('受話器を上げて番号を入れてね！');return;}call=true;dim=true;ren()}));
+      s.appendChild(w);
+      var ct=el('div','','display:flex;gap:6px;justify-content:center;margin-top:8px');
+      ct.appendChild(el('button','sbtn','','⌫訂正',function(){num=num.slice(0,-1);ren()}));
+      ct.appendChild(el('button','sbtn','','クリア',function(){num='';ren()}));
+      var dc=el('a','sbtn','background:#15803d','📲実回線');dc.href='tel:'+num;ct.appendChild(dc);s.appendChild(ct);
+    }
+    return;
+  }
+  if(app==='gmail'||app==='chrome'){s.appendChild(el('div','','background:#27272a;padding:12px;border-radius:10px;font-size:12px',app==='gmail'?'✉️ サブGoogleアカウント受信トレイ稼働中！':'🌐 サブChrome（履歴完全隔離）稼働中！'));return;}
+  if(app==='sig'){s.appendChild(el('div','','text-align:center;padding:10px','📶 バリ3電波探し（30円/月レンタル）：'+(sig===1?'圏外❌':sig===2?'2本📶':'バリ3✨')));s.appendChild(el('button','btn','','電波を掴む！',function(){sig=Math.min(3,sig+1);ren()}));return;}
+  if(app==='puchi'){s.appendChild(el('div','','text-align:center;padding:10px','🫧 無限プチプチ：'+pop+'個'));s.appendChild(el('button','btn','','プチッ！',function(){pop++;ren()}));return;}
+  if(app==='store'){
+    s.appendChild(el('button','btn','','❄️ レースカバー切替（30円買い切り）',function(){lace=!lace;ren()}));
+    s.appendChild(el('button','btn','background:#dc2626','📱 このアプリ自体を入れる（無限増殖テスト）',function(){alert('🚫 不正増殖防止のためブロックされています！')}));
+  }
+}
+ren();
+</script>
+</body>
+</html>
