@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#111827">
+<title>ポケット黒電話＆バーチャルスマホ</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    margin: 0; padding: 0; background: #0f172a; color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+  }
+  .top-bar {
+    width: 100%; max-width: 420px; padding: 10px 14px; background: #1e293b;
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155;
+  }
+  .top-bar h1 { font-size: 14px; margin: 0; color: #38bdf8; }
+  .mode-tabs { display: flex; gap: 6px; }
+  .mode-btn {
+    background: #334155; color: #e2e8f0; border: none; border-radius: 999px;
+    padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .mode-btn.active { background: #0ea5e9; color: #fff; }
+  .device-wrapper {
+    width: 100%; max-width: 400px; flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 12px;
+  }
+  .phone-frame {
+    width: 100%; max-width: 350px; min-height: 580px; background: #18181b;
+    border: 6px solid #3f3f46; border-radius: 36px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6); display: flex; flex-direction: column; position: relative;
+  }
+  .phone-frame.ios { border-radius: 44px; border-color: #52525b; }
+  .phone-frame.garaho { border-radius: 20px; border-color: #27272a; background: #111; }
+  .phone-frame.blackphone { border-radius: 28px; border-color: #292524; background: #1c1917; }
+  .status-bar {
+    height: 26px; padding: 0 16px; display: flex; justify-content: space-between;
+    align-items: center; font-size: 11px; color: #cbd5e1; background: rgba(0,0,0,0.3);
+  }
+  .notch { width: 80px; height: 14px; background: #000; border-radius: 999px; }
+  .screen { flex: 1; display: flex; flex-direction: column; padding: 14px; overflow-y: auto; position: relative; }
+  .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; }
+  .app-icon {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+    padding: 8px 4px; border-radius: 14px; transition: transform 0.1s;
+  }
+  .app-icon:active { transform: scale(0.92); }
+  .app-icon.selected { background: rgba(56, 189, 248, 0.25); outline: 2px solid #38bdf8; }
+  .icon-box {
+    width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center;
+    justify-content: center; font-size: 26px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .icon-label { font-size: 11px; text-align: center; color: #f1f5f9; }
+  .garaho-keypad {
+    background: #27272a; padding: 10px; border-top: 3px solid #09090b;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .dpad-row { display: flex; justify-content: space-around; align-items: center; }
+  .g-btn {
+    background: #3f3f46; color: #fff; border: 1px solid #52525b; border-radius: 8px;
+    padding: 8px 12px; font-size: 13px; font-weight: bold; cursor: pointer;
+  }
+  .g-btn:active { background: #0ea5e9; }
+  .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .num-btn {
+    background: #18181b; color: #f4f4f5; border: 1px solid #3f3f46; border-radius: 6px;
+    padding: 8px 0; font-size: 14px; font-weight: bold; text-align: center; cursor: pointer;
+  }
+  .num-btn span { display: block; font-size: 9px; color: #a1a1aa; }
+  .num-btn:active { background: #38bdf8; color: #000; }
+  .handset {
+    width: 220px; height: 42px; margin: 4px auto 10px; background: #0c0a09;
+    border: 2px solid #44403c; border-radius: 24px 24px 8px 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+    color: #d6d3d1; cursor: pointer; transition: all 0.25s; box-shadow: 0 6px 12px rgba(0,0,0,0.6);
+  }
+  .handset.lifted {
+    transform: translateY(-8px) rotate(-4deg); background: #292524; border-color: #f59e0b; color: #fbbf24;
+  }
+  .lace-cover {
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 4px, transparent 4px, transparent 8px);
+    border: 2px dashed rgba(255,255,255,0.5); border-radius: 16px; padding: 6px; margin-bottom: 6px;
+    text-align: center; font-size: 11px; color: #fff;
+  }
+  .number-box {
+    background: #bef264; color: #1a2e05; font-family: monospace; font-size: 20px;
+    font-weight: bold; padding: 8px 12px; border-radius: 8px; text-align: center;
+    letter-spacing: 2px; min-height: 40px; border: 2px solid #4d7c0f; margin-bottom: 10px;
+  }
+  .dial-wheel {
+    width: 230px; height: 230px; border-radius: 50%; background: #0c0a09;
+    border: 4px solid #44403c; margin: 0 auto; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.9), 0 8px 20px rgba(0,0,0,0.7);
+  }
+  .dial-center {
+    width: 76px; height: 76px; border-radius: 50%; background: #16a34a; color: #fff;
+    border: 3px solid #bbf7d0; font-size: 26px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer; z-index: 5;
+  }
+  .dial-center span { font-size: 10px; font-weight: bold; }
+  .dial-hole {
+    width: 34px; height: 34px; border-radius: 50%; background: #e7e5e4; color: #1c1917;
+    font-weight: bold; font-size: 14px; position: absolute; display: flex;
+    align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+  }
+  .dial-hole:active { background: #f59e0b; transform: scale(0.9); }
+  .stopper {
+    position: absolute; right: 20px; bottom: 44px; width: 22px; height: 10px;
+    background: #d6d3d1; border-radius: 4px; transform: rotate(35deg);
+  }
+  .bp-controls { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+  .bp-small-btn {
+    background: #292524; color: #e7e5e4; border: 1px solid #57534e; border-radius: 8px;
+    padding: 6px 12px; font-size: 12px; cursor: pointer;
+  }
+  .dim-overlay {
+    position: absolute; inset: 0; background: #000; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #52525b; font-size: 13px; text-align: center; padding: 20px; cursor: pointer;
+  }
+  .nav-bar {
+    height: 36px; background: #09090b; display: flex; justify-content: space-around;
+    align-items: center; border-top: 1px solid #27272a;
+  }
+  .nav-btn { background: none; border: none; color: #a1a1aa; font-size: 16px; cursor: pointer; padding: 4px 16px; }
+  .mini-card { background: #27272a; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .btn-primary {
+    background: #0ea5e9; color: #fff; border: none; border-radius: 8px;
+    padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; width: 100%;
+  }
+  .btn-danger { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>📱 バーチャル端末</h1>
+  <div class="mode-tabs">
+    <button class="mode-btn active" onclick="setMode('android', this)">Android</button>
+    <button class="mode-btn" onclick="setMode('ios', this)">iPhone風</button>
+    <button class="mode-btn" onclick="setMode('garaho', this)">ガラホ</button>
+    <button class="mode-btn" onclick="setMode('blackphone', this)">黒電話</button>
+  </div>
+</div>
+
+<div class="device-wrapper">
+  <div id="phoneFrame" class="phone-frame">
+    <div class="status-bar">
+      <span id="clock">12:00</span>
+      <div id="notch" class="notch" style="display:none;"></div>
+      <span>バリ3 🔋100%</span>
+    </div>
+
+    <div id="screen" class="screen"></div>
+
+    <div id="garahoPad" class="garaho-keypad" style="display:none;">
+      <div class="dpad-row">
+        <button class="g-btn" onclick="garahoNav(-1)">◀</button>
+        <button class="g-btn" style="background:#0284c7;" onclick="garahoOk()">決定</button>
+        <button class="g-btn" onclick="garahoNav(1)">▶</button>
+        <button class="g-btn" style="background:#dc2626;" onclick="goHome()">終話</button>
+      </div>
+      <div class="num-grid">
+        <div class="num-btn" onclick="garahoNum('1')">1<span>あ</span></div>
+        <div class="num-btn" onclick="garahoNum('2')">2<span>か</span></div>
+        <div class="num-btn" onclick="garahoNum('3')">3<span>さ</span></div>
+        <div class="num-btn" onclick="garahoNum('4')">4<span>た</span></div>
+        <div class="num-btn" onclick="garahoNum('5')">5<span>な</span></div>
+        <div class="num-btn" onclick="garahoNum('6')">6<span>は</span></div>
+        <div class="num-btn" onclick="garahoNum('7')">7<span>ま</span></div>
+        <div class="num-btn" onclick="garahoNum('8')">8<span>や</span></div>
+        <div class="num-btn" onclick="garahoNum('9')">9<span>ら</span></div>
+        <div class="num-btn" onclick="garahoNum('*')">*<span>記号</span></div>
+        <div class="num-btn" onclick="garahoNum('0')">0<span>わをん</span></div>
+        <div class="num-btn" onclick="garahoNum('#')">#<span>マナー</span></div>
+      </div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="goHome()">◁ 戻る</button>
+      <button class="nav-btn" onclick="goHome()">○ ホーム</button>
+      <button class="nav-btn" onclick="openApp('store')">□ ストア</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentMode = 'android';
+let currentApp = 'home';
+let selectedIdx = 0;
+let dialed = '';
+let handsetLifted = false;
+let inCall = false;
+let screenDimmed = false;
+let laceOn = true;
+let redCoverOn = false;
+let musicPlaying = false;
+let audioCtx = null;
+let signalPower = 1;
+let popCount = 0;
+
+const apps = [
+  { id: 'phone', name: '黒電話・発信', icon: '☎️', color: '#16a34a' },
+  { id: 'gmail', name: 'サブGmail', icon: '✉️', color: '#dc2626' },
+  { id: 'chrome', name: 'Chrome', icon: '🌐', color: '#2563eb' },
+  { id: 'signal', name: '電波探し(30円)', icon: '📶', color: '#0891b2' },
+  { id: 'puchi', name: '無限プチプチ', icon: '🫧', color: '#9333ea' },
+  { id: 'store', name: '駄菓子ストア', icon: '🏪', color: '#d97706' }
+];
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const frame = document.getElementById('phoneFrame');
+  frame.className = 'phone-frame ' + mode;
+  document.getElementById('notch').style.display = (mode === 'ios') ? 'block' : 'none';
+  document.getElementById('garahoPad').style.display = (mode === 'garaho') ? 'flex' : 'none';
+  currentApp = (mode === 'blackphone') ? 'phone' : 'home';
+  render();
+}
+
+function goHome() {
+  if (inCall) endCall();
+  currentApp = (currentMode === 'blackphone') ? 'phone' : 'home';
+  render();
+}
+
+function openApp(id) {
+  currentApp = id;
+  render();
+}
+
+function garahoNav(dir) {
+  selectedIdx = (selectedIdx + dir + apps.length) % apps.length;
+  render();
+}
+function garahoOk() {
+  if (currentApp === 'home') openApp(apps[selectedIdx].id);
+  else if (currentApp === 'signal') boostSignal();
+  else if (currentApp === 'puchi') popBubble();
+}
+function garahoNum(n) {
+  dialed += n;
+  currentApp = 'phone';
+  render();
+}
+
+function playBeep(freq, dur) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = freq;
+    gain.gain.value = 0.08;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); setTimeout(() => osc.stop(), dur);
+  } catch(e) {}
+}
+
+function toggleHandset() {
+  if (inCall) { endCall(); return; }
+  handsetLifted = !handsetLifted;
+  if (handsetLifted) playBeep(400, 300);
+  else dialed = '';
+  render();
+}
+
+function spinDigit(d) {
+  if (!handsetLifted) { alert('先に上の「受話器」をタップして上げてください！'); return; }
+  playBeep(600 + d * 40, 120);
+  dialed += String(d);
+  render();
+}
+
+function startCall() {
+  if (!handsetLifted) { alert('先に受話器を上げてください！'); return; }
+  if (!dialed) { alert('ダイヤルを回して番号を入れてください！'); return; }
+  inCall = true;
+  screenDimmed = true;
+  render();
+}
+
+function wakeScreen() {
+  screenDimmed = false;
+  render();
+}
+
+function endCall() {
+  inCall = false;
+  screenDimmed = false;
+  handsetLifted = false;
+  musicPlaying = false;
+  playBeep(220, 150);
+  render();
+}
+
+function playMusicBox() {
+  musicPlaying = !musicPlaying;
+  if (musicPlaying) {
+    const notes =;
+    notes.forEach((f, i) => setTimeout(() => playBeep(f, 180), i * 220));
+  }
+  render();
+}
+
+function boostSignal() {
+  signalPower = Math.min(3, signalPower + 1);
+  playBeep(500 + signalPower * 200, 100);
+  render();
+}
+
+function popBubble() {
+  popCount++;
+  playBeep(800, 60);
+  render();
+}
+
+function render() {
+  const sc = document.getElementById('screen');
+  if (inCall && screenDimmed) {
+    sc.innerHTML = `
+      <div class="dim-overlay" onclick="wakeScreen()">
+        <div style="font-size:32px; margin-bottom:10px;">👂📞</div>
+        <div>通話中（近接センサー暗転中）</div>
+        <div style="margin-top:8px; color:#71717a;">画面をタップすると明るくなります</div>
+      </div>`;
+    return;
+  }
+
+  if (currentApp === 'home') {
+    sc.innerHTML = `
+      <div style="font-size:11px; color:#94a3b8; text-align:center;">
+        ${currentMode === 'ios' ? '🍎 iOS風スキン稼働中' : currentMode === 'garaho' ? '📟 ガラホ（十字キー操作可）' : '🤖 サブAndroid稼働中'}
+      </div>
+      <div class="app-grid">
+        ${apps.map((a, idx) => `
+          <div class="app-icon ${currentMode === 'garaho' && idx === selectedIdx ? 'selected' : ''}" onclick="openApp('${a.id}')">
+            <div class="icon-box" style="background:${a.color};">${a.icon}</div>
+            <div class="icon-label">${a.name}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="margin-top:auto; background:rgba(30,41,59,0.8); padding:8px; border-radius:10px; font-size:11px; text-align:center;">
+        ✅ メイン端末の記憶を瞬時移植済み
+      </div>`;
+    return;
+  }
+
+  if (currentApp === 'phone') {
+    const digits =;
+    const radius = 84;
+    const holesHtml = digits.map((d, i) => {
+      const angle = (-60 + i * 28) * (Math.PI / 180);
+      const x = 111 + radius * Math.cos(angle) - 17;
+      const y = 111 + radius * Math.sin(angle) - 17;
+      return `<div class="dial-hole" style="left:${x}px; top:${y}px;" onclick="spinDigit(${d})">${d}</div>`;
+    }).join('');
+
+    sc.innerHTML = `
+      ${laceOn ? '<div class="lace-cover">❄️ 昭和の白いレース編みカバー装着中 ❄️</div>' : ''}
+      <div class="handset ${handsetLifted ? 'lifted' : ''}" onclick="toggleHandset()">
+        ${inCall ? '📞 通話中（タップで受話器をおろす）' : handsetLifted ? '🔊 受話器が上がっています（タップでおろす）' : '☎️ まずここをタップして受話器を上げる'}
+      </div>
+      <div class="number-box">${dialed || (handsetLifted ? 'ツー… 番号を回す' : '受話器を上げてね')}</div>
+      ${inCall ? `
+        <div class="mini-card" style="text-align:center; background:#14532d;">
+          <div style="font-weight:bold; margin-bottom:6px;">🗣️ ${dialed} と通話中！</div>
+          <button class="btn-primary" style="margin-bottom:6px;" onclick="playMusicBox()">
+            🎵 ${musicPlaying ? '保留オルゴール再生中♪' : '保留音オルゴール（エリーゼのために）'}
+          </button>
+          <a href="tel:${dialed}" style="display:block; background:#f59e0b; color:#000; padding:8px; border-radius:8px; font-size:12px; font-weight:bold; text-decoration:none; margin-bottom:6px;">
+            📲 実際の携帯回線で発信する
+          </a>
+          <button class="btn-danger" style="width:100%;" onclick="endCall()">受話器をおろして切る</button>
+        </div>
+      ` : `
+        <div class="dial-wheel" style="${redCoverOn ? 'border-color:#dc2626; box-shadow:0 0 15px #dc2626;' : ''}">
+          ${holesHtml}
+          <div class="stopper"></div>
+          <div class="dial-center" onclick="startCall()">📞<span>発信</span></div>
+        </div>
+        <div class="bp-controls">
+          <button class="bp-small-btn" onclick="dialed=dialed.slice(0,-1);render();">⌫ 訂正</button>
+          <button class="bp-small-btn" onclick="dialed='';render();">クリア</button>
+          <a href="tel:${dialed}" class="bp-small-btn" style="background:#15803d; text-decoration:none;">📲 実回線発信</a>
+        </div>
+      `}`;
+    return;
+  }
+
+  if (currentApp === 'gmail') {
+    sc.innerHTML = `
+      <div class="mini-card">
+        <div style="font-weight:bold; color:#f87171; margin-bottom:6px;">✉️ サブGoogleアカウント受信トレイ</div>
+        <div style="font-size:12px; border-bottom:1px solid #3f3f46; padding:6px 0;">
+          <b>モバゲー事務局</b><br><span style="color:#a1a1aa;">ガラホモードでのログインを確認しました</span>
+        </div>
+        <div style="font-size:12px; padding:6px 0;">
+          <b>駄菓子アプリストア</b><br><span style="color:#a1a1aa;">「電波探し」のレンタル残り29日です</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (currentApp === 'chrome') {
+    sc.innerHTML = `
+      <div class="mini-card">
+        <div style="background:#18181b; padding:6px 10px; border-radius:999px; font-size:12px; margin-bottom:8px;">
+          🔒 https://sub-account.browser
+        </div>
+        <div style="font-size:12px; color:#cbd5e1;">
+          メインスマホの履歴を汚さない、完全隔離されたサブブラウザで検索中！
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (currentApp === 'signal') {
+    sc.innerHTML = `
+      <div class="mini-card" style="text-align:center;">
+        <div style="font-size:11px; color:#fbbf24;">⏳ 30円レンタル（自動消滅まであと29日）</div>
+        <h3>📶 バリ3電波探しゲーム</h3>
+        <div style="font-size:36px; margin:14px 0;">${signalPower === 1 ? '圏外 ❌' : signalPower === 2 ? 'アンテナ2本 📶' : 'バリ3達成！！✨'}</div>
+        <button class="btn-primary" onclick="boostSignal()">スマホを振って電波を掴む！</button>
+      </div>`;
+    return;
+  }
+
+  if (currentApp === 'puchi') {
+    sc.innerHTML = `
+      <div class="mini-card" style="text-align:center;">
+        <div style="font-size:11px; color:#fbbf24;">⏳ 30円レンタル（自動消滅まであと29日）</div>
+        <h3>🫧 無限プチプチ</h3>
+        <div style="font-size:28px; margin:12px 0;">潰した数：${popCount} 個</div>
+        <button class="btn-primary" onclick="popBubble()">プチッ！と潰す</button>
+      </div>`;
+    return;
+  }
+
+  if (currentApp === 'store') {
+    sc.innerHTML = `
+      <div class="mini-card">
+        <div style="font-weight:bold; color:#fbbf24; margin-bottom:6px;">🏪 駄菓子ストア＆カスタム</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
+          <span>❄️ 白いレースカバー（買い切り）</span>
+          <button class="bp-small-btn" onclick="laceOn=!laceOn;render();">${laceOn ? '装着中' : '付ける'}</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;">
+          <span>🧣 赤いベルベット枠（買い切り）</span>
+          <button class="bp-small-btn" onclick="redCoverOn=!redCoverOn;render();">${redCoverOn ? '装着中' : '付ける'}</button>
+        </div>
+        <hr style="border-color:#3f3f46;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <span>📱 バーチャルスマホ本体（多重起動）</span>
+          <button class="btn-danger" style="padding:4px 8px; font-size:11px;" onclick="alert('🚫 不正増殖・無限マトリョーシカ防止のため、この端末内への再インストールはブロックされています！')">入れる</button>
+        </div>
+      </div>`;
+  }
+}
+
+render();
+</script>
+</body>
+</html>
